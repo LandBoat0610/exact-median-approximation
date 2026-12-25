@@ -1,0 +1,538 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=26mm,bottom=27mm,headheight=14pt,headsep=12pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,xcolor}
+\definecolor{ink}{RGB}{23,48,77}
+\definecolor{ocean}{RGB}{0,96,109}
+\definecolor{mist}{RGB}{191,204,214}
+\usepackage[colorlinks=true,citecolor=ocean,linkcolor=ocean,urlcolor=ocean,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Coordinate-Wise Medians in Fixed Dimension: Exact Guarantees with and without Predictions},pdfauthor={Anonymous research draft}}
+\urlstyle{same}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1.4pt plus .3pt}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\widowpenalty=7000 \clubpenalty=7000 \raggedbottom
+\makeatletter
+\def\ps@paper{\def\@oddhead{\small\sffamily\color{ink}Coordinate-wise medians in fixed dimension\hfil\color{ocean}Research draft}\let\@evenhead\@oddhead\def\@oddfoot{\hfil\small\thepage\hfil}\let\@evenfoot\@oddfoot}
+\renewcommand\section{\@startsection{section}{1}{0pt}{-3.0ex plus -.6ex minus -.2ex}{1.1ex plus .2ex}{\large\sffamily\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-2.5ex plus -.5ex minus -.2ex}{.8ex plus .2ex}{\normalsize\sffamily\bfseries\color{ink}}}
+\makeatother
+\pagestyle{paper}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}\newcommand{\tr}{\mathsf T}
+\newcommand{\norm}[1]{\lVert #1\rVert_q}
+\newcommand{\infno}[1]{\lVert #1\rVert_\infty}
+\newcommand{\cost}{\operatorname{cost}}\newcommand{\opt}{\operatorname{opt}}
+\newcommand{\CMP}{\mathsf{CMP}}\newcommand{\CM}{\mathsf{CM}}
+\newcommand{\cA}{A_{d,q}}\newcommand{\cB}{B_{d,q}}\newcommand{\cR}{R_{d,q}}
+\newcommand{\T}{\mathcal T}\newcommand{\Pmu}{\mathcal P_d(\mu)}
+\newcommand{\dd}{\,\mathrm d}\newcommand{\st}{\colon\,}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\color{ocean}\small\sffamily\bfseries ALGORITHMIC MECHANISM DESIGN\quad /\quad RESEARCH DRAFT}\par\vspace{10pt}
+{\color{ink}\LARGE\bfseries Coordinate-Wise Medians in Fixed Dimension\par}
+\vspace{5pt}{\Large\bfseries Exact Guarantees with and without Predictions\par}
+\vspace{9pt}{\small Anonymous manuscript $\;\cdot\;$ Not peer reviewed\par}
+\end{center}
+\vspace{1pt}
+\begin{abstract}
+A coordinate-wise median need not minimize total distance, even if a correct prediction receives substantial weight. We characterize its worst-case cost in each fixed dimension, over all finite populations, using the joint distribution of the coordinates on which a report exceeds the median. For $1<q<\infty$, the exact robustness of the prediction-augmented mechanism in $\ell_q^d$ is obtained from a finite set of binary matrix game values and a planar baseline. The ordinary median is the zero-confidence case. In Euclidean space its ratio is strictly below $\sqrt{6\sqrt3-8}$ in every finite dimension, yet the gap is $O((2-\sqrt3)^d)$. We identify the exact confidence at which robustness coincides with the planar guarantee. For correct predictions we give a sharp finite-dimensional variational formula. It yields a closed form at high confidence, a one-variable solution throughout dimension three, and a change of scaling when $d(1-c)$ is of order one, where $c$ is the confidence. For the maximum norm both guarantees have piecewise closed forms. The proofs construct finite profiles approaching the bounds, with genuinely optimal predictions where required.
+\end{abstract}
+\section{Introduction}
+A planner must locate one facility. Each agent wants it close to her own location, while the planner wants to minimize the sum of distances. Taking a median in each coordinate gives a simple strategyproof rule: with the other reports fixed, each coordinate of the outcome is the agent's report clipped to an interval. In the plane the worst Euclidean cost is $\sqrt2$ times optimal. In unrestricted dimension the sharp constant is $\sqrt{6\sqrt3-8}\simeq1.546708$ \cite{GHC,GJ}. What happens between these two answers?
+
+This question matters even for three coordinates. The planar factor is too small, and the dimension-independent guarantee is not attained. We obtain
+\[
+ R_{3,2}=\sqrt{(5+\sqrt3)/3}\simeq1.498004,\qquad R_{4,2}=\sqrt{7/3}\simeq1.527525.
+\]
+The difficulty is not the evaluation of a fixed instance. To certify a sharp bound one must control all populations, including asymmetric configurations with arbitrarily many distinct reports. We show that it suffices to consider a finite set of rational parameters determined by the dimension alone.
+
+A prediction introduces a second question. Following Agrawal et al.\ \cite{ABGOT}, give a predicted optimum weight $cn$ in a population of size $n$. When can a planner rely on the planar performance guarantee in higher dimension? For the worst prediction, we give an exact confidence threshold. With a correct prediction, the important scale is instead $d(1-c)$. Both phenomena disappear if the dimension is sent to infinity first.
+
+\subsection{Model and principal results}
+Write $[d]=\{1,\ldots,d\}$. For a finite profile $X=(x_i)_{i=1}^n$ in $\R^d$, let
+\[
+ F_X(y)=\tfrac1n\sum_{i=1}^n\norm{x_i-y},\qquad F_X^*=\min_y F_X(y).
+\]
+For $q=\infty$ we use the maximum norm. The rule $\CMP_c(X,\widehat f)$ adds mass $c\in[0,1)$ at $\widehat f$ to the empirical probability measure and takes the lower median separately in each coordinate: the first value where cumulative mass reaches $(1+c)/2$. The mass is exact, not rounded. Only real reports enter $F_X$. The prediction and confidence are exogenous. For $c=0$ the rule is $\CM$.
+
+The \emph{consistency} $\cA(c)$ is the supremum of $F_X(\CMP_c(X,\widehat f))/F_X^*$ over all finite profiles with $F_X^*>0$ and all $\widehat f\in\arg\min F_X$. The \emph{robustness} $\cB(c)$ allows every $\widehat f\in\R^d$. Write $\cR=\cA(0)=\cB(0)$. These are population-uniform ratios of one specified mechanism, not optimal ratios among all truthful rules. Throughout set
+\begin{equation}\label{eq:params}
+ \mu_- = (1-c)/2,\quad \mu_+=(1+c)/2,\qquad s=1/q,\quad r=q/(q-1),\quad C(D)=(1+D^r)^{1/r},
+\end{equation}
+where $s,r,C$ are used for $1<q<\infty$. Assume $d\ge2$ unless indicated otherwise.
+
+\lead{A discrete set replaces an interval.} Let $\T_d$ contain the values
+\begin{equation}\label{eq:spectrum}
+ t=(\one^\tr M^{-1}\one)^{-1},\quad
+ M\in\{0,1\}^{k\times k}\text{ invertible},\quad 2\le k\le d,\quad
+ M^{-1}\one>0,\quad M^{-\tr}\one>0.
+\end{equation}
+Vector inequalities are entrywise. Put $\rho=\mu/(1-\mu)$ and define
+\begin{equation}\label{eq:phi}
+ \Phi_{\mu}(t)=\frac{t^s+(\mu-t)/(1-\mu)}{(1-t)^s}
+ =\frac{t^s-t+\rho(1-t)}{(1-t)^s}.
+\end{equation}
+The dimension-independent bound of Chan, Lin and Wang \cite{CLW} maximizes this same function on $[0,\mu]$. The following restriction is exact, including the isolated candidate $0$.
+\begin{theorem}[Robustness and the ordinary median]\label{thm:robust}
+For $1<q<\infty$ and $\mu=\mu_+$,
+\begin{equation}\label{eq:robust}
+ \cB(c)=C\left(\max_{t\in(\{0\}\cup\T_d)\cap[0,\mu]}\Phi_\mu(t)\right).
+\end{equation}
+In particular, $\cR$ is given by this formula at $\mu=1/2$.
+\end{theorem}
+
+The entries of $tM^{-1}\one$ and $tM^{-\tr}\one$ are positive and sum to one. These vectors equalize every row and column of the zero-sum game with payoff matrix $M$. Thus $t$ is a game value, as in the classical theory of matrix games \cite{SS}. The issue here is why this particular set of game values suffices for a geometric extremum.
+
+\lead{Correct predictions.} For $\mu=\mu_-$ the sign patterns obey stricter constraints. In particular an agent with no positive coordinates may be unavoidable. We derive an exact optimization over a probability vector on $d$ coordinates and a distribution on at most $d+1$ subsets (Theorem~\ref{thm:cons}). This is a variational formula, not a claim of a closed form or efficient algorithm in general. A new term for the empty subset is essential. We solve the optimization explicitly in several regimes.
+
+\begin{theorem}[Two effects of confidence]\label{thm:effects}
+Let $1<q<\infty$ and $h_s(t)=t^s-t$. Then
+\begin{align}
+ \cB(c)=B_{2,q}(c)=C\left(\frac{1+c}{1-c}\right)
+ &\quad\Longleftrightarrow\quad \frac{1+c}{1-c}\ge\frac{h_s(1/d)}{h_s(1-1/d)}.\label{eq:switch}
+\end{align}
+For $\mu=\mu_-$ and $k=d-1$, if $c\ge(d-1)/(d+1)$, then
+\begin{equation}\label{eq:high}
+ \cA(c)= C\left(\frac{\mu k^{1-s}}{1-k\mu+k\mu(1-1/k)^s}\right).
+\end{equation}
+Uniformly over $d\ge2$ and $0<\mu\le1/2$,
+\begin{equation}\label{eq:scaling}
+ \cA(c)-1=\Theta_q\big(\mu^{r-1}\min\{1,d\mu\}\big).
+\end{equation}
+\end{theorem}
+
+For example, in Euclidean space the excess cost at a correct prediction is quadratic in $1-c$ at fixed dimension, but linear once $d(1-c)$ is large. At $d=3$ and $c=1/2$, consistency is $\sqrt{4-2\sqrt2}$ and robustness is $\sqrt{10}$. Section~\ref{sec:special} gives a one-variable description for all confidences in dimension three. Section~\ref{sec:end} treats the nonsmooth endpoints directly.
+
+\subsection{Related work and scope}
+Strategyproof facility location is a basic example of approximate mechanism design without payments \cite{PT}. Goel and Hann-Caruthers \cite{GHC} analyze the coordinate-wise median in two dimensions. Agrawal et al.\ \cite{ABGOT} introduce the prediction-augmented rule and study its planar Euclidean tradeoff. Gravin and Jia \cite{GJ} give sharp dimension-independent bounds for ordinary medians and analyze predictions in Euclidean space. In particular, their constructions approach the unrestricted constant within $O(1/d)$. Hastings \cite{Hastings} also considers the norm that aggregates individual costs. We vary the spatial norm only, keeping the sum objective fixed.
+
+The closest comparison is Chan, Lin and Wang \cite{CLW}: they determine the planar guarantees, derive the continuous envelope in~\eqref{eq:phi}, and ask for exact fixed-dimensional consistency and robustness. We use their weighted convention and the same marginal parameters. Our argument keeps the joint incidence information lost when the constraints are replaced by the sole condition $\E Z=\mu$. Jia \cite{Jia} compares the median to other deterministic mechanisms in Euclidean space. In view of his large-population comparison, the formula for $R_{d,2}$ also evaluates the large-population limit in that setting. This does not evaluate the optimum for each fixed population. A separate observation on changes of basis appears in Appendix~\ref{app:basis}.
+
+\section{From reports to weighted subsets}\label{sec:reduce}
+We start with $1<q<\infty$. Let $\Delta_d$ be the probability simplex on $[d]$ and let $\Pmu$ be the set of distributions $\pi$ on subsets $S\subseteq[d]$ with $\Pr_\pi(j\in S)=\mu$ for every $j$. For $w\in\Delta_d$, write
+\[
+ z_S=\sum_{j\in S}w_j,\qquad Z=z_S,\qquad m=\min_j w_j.
+\]
+We have $\E Z=\mu$. Set $N_0=\E Z^s$ and $Q_0=\E(1-Z)^s$. The following correction changes only the empty row:
+\begin{equation}\label{eq:empty}
+ N=N_0-\pi_\varnothing m^s,\qquad Q=Q_0-\pi_\varnothing[1-(1-m)^s].
+\end{equation}
+Define two programs, each with the indicated marginal on every coordinate:
+\begin{equation}\label{eq:programs}
+ D_+(\mu)=\max_{w\in\Delta_d,\,\pi\in\Pmu}\frac{N_0}{Q_0}\quad(\mu\ge1/2),\qquad
+ D_-(\mu)=\max_{w\in\Delta_d,\,\pi\in\Pmu}\frac NQ\quad(\mu\le1/2).
+\end{equation}
+We always take $0<\mu<1$. The denominators satisfy $Q_0\ge1-\mu$ and $Q\ge(1-m)(1-\mu)\ge(1-\mu)/2$. Both maxima exist by compactness. Concentrating $w$ on one coordinate yields the baseline $\rho=\mu/(1-\mu)$ in either program.
+
+\begin{theorem}[Exact sign-pattern programs]\label{thm:cons}
+For $1<q<\infty$,
+\[
+ \cA(c)=C(D_-(\mu_-)),\qquad \cB(c)=C(D_+(\mu_+)).
+\]
+Each program has an optimizer whose distribution uses at most $d+1$ subsets.
+\end{theorem}
+
+\begin{lemma}[Geometric upper bounds]\label{lem:geometric}
+The two right-hand sides in Theorem~\ref{thm:cons} upper-bound the respective ratios.
+\end{lemma}
+\begin{proof}
+Translate the outcome to zero. For consistency take the prediction itself as the optimum $f$; for robustness take any optimum. If $f=0$ the claim is immediate. Reflect coordinates and scale so that $f\ge0$ and $\norm f=1$. Reflection need not preserve the lower tie rule; it preserves the necessary condition that the mass strictly on either side of the outcome is at most half the augmented mass.
+
+Write $w_j=f_j^q$. On every active coordinate ($f_j>0$) the positive real mass is at most $\mu$: for consistency the prediction already contributes $c$ on that side, giving $\mu=\mu_-$; for robustness use $\mu=\mu_+$. For a random real report $x$, mark its positive active coordinates. If a coordinate is marked with probability $p<\mu$, mark it also when absent with probability $(\mu-p)/(1-p)$. Inactive coordinates may be marked independently with probability $\mu$. The resulting set $S$ has law in $\Pmu$, and $x_j\le0$ for every unmarked active coordinate.
+
+Let $f_S$ agree with $f$ on $S$ and vanish elsewhere, and put $u=\norm{x-f_S}$. Then
+\[
+ \norm x\le z_S^s+u,\qquad \norm{x-f}^q\ge u^q+1-z_S.
+\]
+The second inequality uses $|x_j-f_j|^q\ge |x_j|^q+f_j^q$ outside $S$. For every $D>0$, H\"older's inequality $u+Db\le C(D)(u^q+b^q)^{1/q}$ gives
+\begin{equation}\label{eq:point}
+ \norm x-C(D)\norm{x-f}\le h_D(z_S),\qquad h_D(z)=z^s-D(1-z)^s.
+\end{equation}
+This works for every $S$, including $\varnothing$. Averaging with $D=D_+(\mu_+)$ proves the robustness upper bound.
+
+For consistency we use a second estimate when $S=\varnothing$. Put $a=m^s$. Then
+\begin{equation}\label{eq:neg}
+ \norm{x-f}^q\ge (\norm x+a)^q+1-m.
+\end{equation}
+If $a=0$ this follows from the preceding coordinate comparison. Otherwise $x\le0$. The function $g(t)=(t^s+a)^q-a^q$ has decreasing derivative $(1+a/t^s)^{q-1}$ for $t>0$, so is concave and subadditive since $g(0)=0$. The increment $(v+b)^q-b^q$ is nondecreasing in $b\ge0$ for $v\ge0$. Therefore
+\[
+ \norm{x-f}^q-1\ge\sum_j g(|x_j|^q)\ge g(\norm x^q).
+\]
+Using H\"older with $u$ replaced by $\norm x+a$ in~\eqref{eq:neg} gives
+\begin{equation}\label{eq:negpoint}
+ \norm x-C(D)\norm{x-f}\le -m^s-D(1-m)^s.
+\end{equation}
+Use~\eqref{eq:negpoint} for the empty row and~\eqref{eq:point} otherwise. The average right-hand side is $N-DQ\le0$ for $D=D_-(\mu_-)$. This proves the claim.
+\end{proof}
+
+\lead{Why small supports suffice.} Fix $w$ at an optimizer. Subtract the optimal quotient times its denominator from the numerator. The resulting objective is linear in $\pi$ with maximum zero, attained at a vertex of $\Pmu$. The vectors $(1,\one_S)$ of its support are linearly independent: a dependence would allow a small two-sided perturbation of the positive masses. There are at most $d+1$ such vectors. This proves the support assertion independently of either lower bound.
+
+\section{Robustness: why binary matrices suffice}\label{sec:rob}
+\begin{proof}[Proof of Theorem~\ref{thm:robust} and the robustness part of Theorem~\ref{thm:cons}]
+Put $\mu=\mu_+$, $D=D_+(\mu)$, and $h=h_D$. It suffices to prove that $D$ equals the maximum in~\eqref{eq:robust} and that each candidate can be realized in the supremum. The baseline is $\Phi_\mu(0)=\rho$. To prove the upper bound on $D$, assume $D>\rho\ge1$.
+
+\lead{A full row is forced.} Among maximizing pairs choose one with the fewest positive coordinates of $w$, say $k$. Project away the others, and with $w$ fixed take a maximizing vertex as above. Projection is legitimate because discarded marks can be added back independently. Thus there are at most $k+1$ rows and every retained weight is positive.
+
+Two incomparable support sets $S,T$ must satisfy $z_S+z_T<1$. Otherwise put $b=(z_S+z_T)/2\ge1/2$. For $0<v<1-b$,
+\[
+ h'(b+v)-h'(b-v)=s[D G_v(1-b)-G_v(b)]>0,\quad
+ G_v(y)=(y-v)^{s-1}-(y+v)^{s-1}.
+\]
+Indeed $G_v$ is positive and decreasing. Thus for fixed sum the sum of the two objective terms strictly increases with the separation of their arguments, including endpoints by continuity. Move equal positive mass from $S,T$ to their intersection and union. Marginals are unchanged, but incomparability and positive weights strictly increase the separation, a contradiction.
+
+Let a row of maximum weight $z$ omit column $j$. Every row containing $j$ is incomparable with it, since a strict superset would be heavier. Such rows have total mass $\mu$ and weights strictly below $1-z$. Consequently
+\[
+ \mu=\E Z<\mu(1-z)+(1-\mu)z\le\mu.
+\]
+So the full row occurs. The empty row cannot coexist with it: removing a small mixture of full and empty rows in proportions $\mu:1-\mu$ and renormalizing preserves the marginals but removes a negative contribution since $D>\rho$. The full mass $b$ thus satisfies $0<b<\mu$.
+
+\lead{All mean-preserving perturbations are feasible.} The support incidence matrix has full column rank. Otherwise a nonzero kernel vector has coordinate sum zero by the marginal equations. Moving $w$ along it until a weight vanishes preserves every row weight, contradicting minimality of $k$. Delete the full row, calling the remaining matrix $M$ and the remaining mass vector $p$. Then
+\begin{equation}\label{eq:rank}
+ p^\tr M=(\mu-b)\one^\tr.
+\end{equation}
+Deletion preserves rank, since the deleted row is spanned by the rest. At most $k$ rows remain, so $M$ is square and invertible. There is a nonempty proper row, hence $k\ge2$. The vector $z=Mw$ has entries in $(0,1)$. For every $v$ with $p^\tr v=0$, $w+\epsilon M^{-1}v$ is feasible for sufficiently small $|\epsilon|$, by~\eqref{eq:rank} and positivity. Thus all $h'(z_i)$ are equal, and every such direction has nonpositive second variation.
+
+\lead{The second curvature branch is impossible.} Write $a=1-s$. Since
+\[
+ h'(x)=s[x^{-a}+D(1-x)^{-a}],\qquad h''(x)=sa[D(1-x)^{-1-a}-x^{-1-a}],
+\]
+$h''$ changes sign just once, from negative to positive. If there are two weights $L<H$, then $h''(L)<0<h''(H)$. Two high rows would allow a positive second variation between them, so there is exactly one. Let its mass be $p_H$ and the total low mass $p_L$. A column in the high row also occurs in the full row, so $p_H+b\le\mu$ and $p_L\ge1-\mu$. In particular
+\begin{equation}\label{eq:mass}
+ p_H(1-H)+p_L(1-L)=1-\mu\le p_L,\qquad p_H/p_L\le L/(1-H).
+\end{equation}
+Set $\delta=1-L-H$. The equality of derivatives gives
+\[
+ D=\frac{\int_L^H x^{-1-a}\dd x}{\int_L^H(x+\delta)^{-1-a}\dd x}.
+\]
+As $D>1$, $\delta>0$. The integrand ratio is strictly decreasing, hence $D>((1-L)/H)^{1+a}$. Using the derivative equality once more yields
+\begin{align*}
+ \frac{(1-H)h''(H)+Lh''(L)}{sa}
+ &=D(1-H)^{-a}-(1-H)H^{-1-a}+DL(1-L)^{-1-a}-L^{-a}\\
+ &=D(1-L)^{-1-a}-H^{-1-a}>0.
+\end{align*}
+Take speed $1$ on the high row and $-p_H/p_L$ on all low rows. By~\eqref{eq:mass} and $h''(L)<0$, the second variation $p_H[h''(H)+(p_H/p_L)h''(L)]$ is positive. This contradiction proves that every nonfull row has a common weight $t$.
+
+\lead{Recovering the scalar candidate.} The marginal equations and normalization now give
+\begin{equation}\label{eq:recover}
+ w=tM^{-1}\one,\qquad b=\frac{\mu-t}{1-t},\qquad
+ p=\frac{t(1-\mu)}{1-t}M^{-\tr}\one.
+\end{equation}
+In particular $t\in\T_d$, $t<\mu$, and $D=[b+(1-b)t^s]/[(1-b)(1-t)^s]=\Phi_\mu(t)$. Conversely~\eqref{eq:recover} gives valid weights and probabilities for every candidate with $0<t\le\mu$, including $b=0$. This proves the maximum identity for the program.
+
+\lead{Realization.} For any positive candidate take the distribution in~\eqref{eq:recover}, with the full row of mass $b$, and put $D=\Phi_\mu(t)$, $f_j=w_j^s$. Report, on each row of positive weight,
+\begin{equation}\label{eq:report}
+ x_S=\left(1+\frac{(1-z_S)^s}{z_S^s D^{r-1}}\right)f_S.
+\end{equation}
+This includes $x_{[k]}=f$. Pad by zeros to dimension $d$. Inequality~\eqref{eq:point} is an equality: the triangle inequality is on a ray, the residuals have disjoint supports, and $u=(1-z_S)^sD^{1-r}$. Therefore $F(0)=C(D)F(f)$ for the weighted cost $F$. At the baseline take $f=e_1$, mass $\mu$ at $f$, and split the rest equally at $\pm D^{1-r}e_2$ with $D=\rho$. This gives the same equality by direct substitution.
+
+Predict zero. Each strict side in every coordinate has real mass at most $\mu$. Mix in mass $\epsilon$ at zero (scaling all old masses by $1-\epsilon$), and approximate the masses by probabilities with a common denominator to total error $o(\epsilon)$. Each strict side now has mass less than $\mu$, so the unique augmented median is zero. Clearing denominators gives ordinary finite profiles. Their ratios are at least the ratios to the fixed comparison point $f$, which converge to $C(D)$; the limiting comparison cost is positive. Together with Lemma~\ref{lem:geometric} this proves both claims.
+\end{proof}
+\subsection{When does robustness reduce to the planar value?}\label{sec:switch}
+For every $t\in\T_d$ one has $t\ge1/d$. Indeed, for the associated positive probability vector $w$, $kt=\one^\tr Mw\ge1$ since every column is nonzero. Equality $t=1/d$ is realized by $I_d$. For $d=2$ the only game value in~\eqref{eq:spectrum} is $1/2$: two distinct, nonempty, equal-weight rows must be the two singletons. Since $\rho\ge1$, $\Phi_\mu(1/2)\le\rho$.
+
+For arbitrary $d$, the candidate $t>0$ beats the baseline if and only if
+\begin{equation}\label{eq:beat}
+ \Phi_\mu(t)>\rho\quad\Longleftrightarrow\quad
+ \rho < \frac{t^s-t}{(1-t)^s-(1-t)}.
+\end{equation}
+The right side is strictly decreasing on $(0,1)$. In fact it is $J(t)/J(1-t)$, where $J(t)=(t^{s-1}-1)/(1-t)$ is positive and strictly decreasing: it is the negative secant slope from $t$ to 1 of the strictly convex function $x^{s-1}$. The candidate $1/d$ is always feasible. This proves~\eqref{eq:switch}. In particular, if $c_{d,q}$ is the smallest confidence for which robustness equals the planar value, then
+\[
+ 1-c_{d,q}=\frac{2}{1+h_s(1/d)/h_s(1-1/d)}\sim 2(1-s)d^{-(1-s)}.
+\]
+Thus this threshold is a property of the smallest feasible game value; finding an optimizing matrix at other confidences may take considerably more work.
+
+\subsection{The ordinary Euclidean median}\label{sec:euclidean}
+\begin{corollary}\label{cor:exp}
+Let $U=\sqrt{6\sqrt3-8}$. For every finite $d\ge2$, $R_{d,2}<U$, and
+\[
+ 0<U-R_{d,2}=O\big((2-\sqrt3)^d\big).
+\]
+For $2\le d\le7$ the maximizing parameter is $1/d$.
+\end{corollary}
+\begin{proof}
+Here $g(t)=\Phi_{1/2}(t)=(1-2t+\sqrt t)/\sqrt{1-t}$. The derivative has the sign of $1/(2\sqrt t)-3/2+t$, so $g$ increases up to $\tau=1-\sqrt3/2$ and decreases thereafter on $[0,1/2]$. Substitution gives $C(g(\tau))=U$. Every matrix value is rational, whereas $\tau$ is irrational. The set in Theorem~\ref{thm:robust} is finite, which gives strictness. For $2\le d\le7$ the smallest positive value is already to the right of $\tau$ and is no worse than $0$.
+
+To approximate $\tau$ more closely, take an admissible matrix $M$ with $0<t<1$ and let $J$ be all ones. Its complement $J-M$ gives $1-t$ with the same equalizing distributions. It is invertible: if $(J-M)y=0$ then $y=(\one^\tr y)M^{-1}\one$, so $\one^\tr y=0$ and $y=0$. Also $\operatorname{diag}(I_n,M)$ gives $F_n(t)=t/(1+nt)$ directly by block inversion. Starting at $I_2$, complement, adjoin $I_2$, complement again, and adjoin $I_6$. Each iteration adds eight coordinates and acts by
+\[
+ T(t)=F_6(1-F_2(1-t))=\frac{2-t}{15-8t}.
+\]
+The two fixed points are $\tau$ and $\sigma=1+\sqrt3/2$. For $t_j=T^j(1/2)$, direct substitution yields
+\[
+ \frac{t_j-\tau}{t_j-\sigma}=(2-\sqrt3)^{4j}\frac{1/2-\tau}{1/2-\sigma}.
+\]
+The iterates lie in $[\tau,1/2]$. The first derivative of $C(g(t))$ vanishes at $\tau$ and its second derivative is bounded on this interval. Thus the objective gap is $O((2-\sqrt3)^{8j})$. Taking $j=\lfloor(d-2)/8\rfloor$ proves the bound.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\caption{Euclidean cost ratios without predictions. The first four entries are exact up to rounding. The last two rows exhibit attainable lower bounds, not claims of optimality in those dimensions.}\label{tab:values}
+\begin{tabular}{@{}rlll@{}}\toprule
+$d$&Candidate $t$&Cost ratio&Certificate\\\midrule
+2&$1/2$&1.414214&Identity matrix\\
+3&$1/3$&1.498004&Identity matrix\\
+4&$1/4$&1.527525&Identity matrix\\
+7&$1/7$&1.546559&Identity matrix\\\midrule
+10&$3/22$&1.546697&One iteration of $T$\\
+18&$41/306$&1.546708&Two iterations of $T$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\lead{Why the dimension matters.} In dimension eight, $g(1/8)<g(1/7)$: adding an eighth active coordinate with equal weights can hurt this construction. The maximum itself cannot decrease since one can append a zero coordinate. The matrix operation above goes beyond the equally weighted constructions and gives a guarantee on the rate of convergence, not a matching lower bound on the gap.
+
+\section{Consistency: realizing the empty row}\label{sec:consistency}
+\begin{proof}[Proof of the consistency part of Theorem~\ref{thm:cons}]
+Fix $\mu=\mu_-\le1/2$. Let $(w,\pi)$ maximize the corrected quotient, let $D=D_-(\mu)$, and set $f_j=w_j^s$. The aim is to realize the pointwise bounds while ensuring that an optimal prediction makes zero the outcome. The two requirements need separate arguments.
+
+\lead{A feasibility inequality.} By Jensen's inequality $N_0\le\mu^s$, and $Q_0\ge1-\mu$. Thus $N_0/Q_0\le2^{1-s}$. For $m\le1/2$,
+\begin{equation}\label{eq:corbound}
+ m^s\ge 2^{1-s}m\ge2^{1-s}[1-(1-m)^s].
+\end{equation}
+Hence $N-2^{1-s}Q\le N_0-2^{1-s}Q_0\le0$. If $m>0$ and $d\ge3$, then $D^r\le2\le(1-m)/m$. If $d=2$, the singleton masses agree and the empty mass is at least the full mass; thus $N_0\le Q_0$, and~\eqref{eq:corbound} gives $N\le Q$. Consequently, in every dimension with $m>0$,
+\begin{equation}\label{eq:length}
+ (1-m)^sD^{1-r}\ge m^s.
+\end{equation}
+
+\lead{Equality reports.} For $z_S>0$ use~\eqref{eq:report}. If $m>0$, choose $j$ minimizing $w_j$ and realize the empty row by the single report
+\[
+ x_\varnothing=-\big[(1-m)^sD^{1-r}-m^s\big]e_j.
+\]
+By~\eqref{eq:length} this is nonpositive. Inequality~\eqref{eq:neg} is tight because the displacement is on a minimum coordinate; the chosen length gives equality in~\eqref{eq:negpoint}. If $m=0$, fix one inactive axis $j$ and split every row of weight $z_S=0$ equally between $\pm D^{1-r}e_j$. Since $f_j=0$, equality holds for these rows as well. The weighted profile therefore satisfies
+\begin{equation}\label{eq:equality}
+ F(0)=C(D)F(f),\qquad F(f)>0.
+\end{equation}
+Indeed $\E Z=\mu<1$ ensures a row with $z_S<1$ and positive cost. The positive mass on each active coordinate is exactly $\mu$. For $m>0$ the negative mass on any coordinate is at most $\pi_\varnothing\le1-\mu$.
+
+\lead{Correctness of the prediction.} When $c=0$, prediction is irrelevant. Mixing in a vanishing amount of zero mass and rationalizing as in Section~\ref{sec:rob} makes each strict side smaller than $1/2$, so~\eqref{eq:equality} gives the desired lower bound by comparison. Assume henceforth $\mu<1/2$.
+
+First let $m>0$. For \emph{any} vector $y$ with positive entries, normalize all positions by $\norm y$ and apply~\eqref{eq:point} and~\eqref{eq:negpoint} with comparison point $y/\norm y$. The same marked distribution remains feasible: only the coordinate signs, not the magnitudes of the comparison point, enter the marking condition. Because $D$ maximizes over all $w$, this gives $F(0)\le C(D)F(y)$. Equality at $f$ makes $f$ a local minimizer in the positive orthant, hence a global minimizer by convexity.
+
+In fact $f$ is unique. With two distinct minimizers, equality in the midpoint inequality for every summand of the cost and strict convexity of the unit ball force every report onto their common line. On this line an optimum is a weighted median. On any nonconstant coordinate, $f_j>0$ would require at least half the mass to have positive coordinate; on a constant one all reports would have positive coordinate. Both contradict $\mu<1/2$.
+
+Mix in mass $\epsilon$ at the origin and replace the masses by rational probabilities with total absolute error $o(\epsilon)$. Each positive mass is now strictly below $\mu$, and each negative mass strictly below $1-\mu$. The costs converge uniformly on the common bounding box of the reports. Every optimum lies in this box, since clipping an exterior coordinate strictly decreases all finite-norm distances. By compactness and uniqueness the new optima converge to $f$, so their coordinates are eventually positive. Predict one such optimum. The positive augmented mass is strictly below $\mu+c=1-\mu$, as is the negative mass. Thus zero is the unique median in every coordinate, and the ratios tend to $C(D)$.
+
+If $m=0$, use the same approximation preserving the symmetry of the split masses. There exists an optimum nonnegative on the active coordinates and zero on the others: project onto the nonnegative active coordinates and use reflection symmetry and convexity on the inactive axes. Predict this optimum. On each active axis the real positive mass is less than $\mu$ and the negative mass is zero. On inactive axes each strict side has mass less than $1/2$ and the prediction is zero. Again the outcome is zero. Comparing to the original $f$ gives a limiting lower bound $C(D)$ without a uniqueness requirement. Clearing rational denominators in each construction completes the proof.
+\end{proof}
+
+\subsection{Evaluation and the size of the reduction}\label{sec:evaluation}
+Theorem~\ref{thm:cons} removes the unbounded population and all report locations. For the consistency program enumerate supports of at most $d+1$ subsets whose augmented indicator vectors are independent. Solve the marginal equations on each support and discard infeasible solutions. For each retained support only $w\in\Delta_d$ remains to be optimized. For rational $q,c$ this gives a finite exact algebraic procedure. Write $s=a/b$ in lowest terms, encode $y=x^s$ by $y^b=x^a$ and $x,y\ge0$, and branch on the index attaining $m$. The threshold query $N-hQ\ge0$ is a real polynomial feasibility problem. Quantifier elimination over real closed fields \cite{Tarski} gives the right endpoint of the feasible thresholds as a real algebraic number. No polynomial running time is asserted.
+
+For a quantitative alternative let $D_M$ be the maximum on the simplex grid of denominator $M$ with the same support enumeration. Round the coordinates down and distribute the remaining units among the largest fractional parts. This changes the vector by at most $d/M$ in $\ell_1$. Since $|x^s-y^s|\le |x-y|^s$, both $N$ and $Q$ change by at most $(d/M)^s$. With $Q_*=(1-\mu)/2$ and $|N|\le1$, we obtain
+\[
+ 0\le D_-(\mu)-D_M\le(Q_*^{-1}+Q_*^{-2})(d/M)^s.
+\]
+As $C$ is 1-Lipschitz for $D\ge0$, the bound also controls the ratio, apart from arithmetic errors.
+\section{Consistency at high confidence and in three dimensions}\label{sec:special}
+The correction in~\eqref{eq:empty} has a transparent origin when $d\mu<1$: since $\E|S|=d\mu$, at least $1-d\mu$ mass must be empty. In this regime the extremal program has a particularly simple structure.
+
+\begin{lemma}[Balancing two weights]\label{lem:balance}
+Let $0<D\le1$ and $x,y\ge0$ with $x+y\le1$. At fixed sum, $h_D(x)+h_D(y)$ is maximized at equality and minimized when one term has argument zero. The corrected empty contribution $-m^s-D(1-m)^s$ is at most $h_D(0)$.
+\end{lemma}
+\begin{proof}
+In the derivative comparison of Section~\ref{sec:rob}, the midpoint is now $b\le1/2$ and $D G_v(1-b)-G_v(b)\le0$. The empty-row claim follows from~\eqref{eq:corbound}.
+\end{proof}
+
+\begin{proposition}[One-variable formula]\label{prop:one}
+Let $0<\mu=\mu_-\le1/d$. Put $k=d-1$, $e=1-d\mu$, $a=1-1/k$, $b=1+e/\mu$, and $\beta=1-e/\mu$. Then
+\begin{equation}\label{eq:onevar}
+ D_-(\mu)=\max_{0\le y\le1/k}\frac{k^{1-s}+\beta y^s}{k(a+y)^s+b}.
+\end{equation}
+The maximum is attained at zero if $\beta\le0$ or $k=1$. Otherwise it is at the unique root in $(0,1/k]$ of
+\begin{equation}\label{eq:root}
+ \beta\big[b(1+a/y)^{1-s}+ka y^{s-1}\big]=k^{2-s}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+For fixed $w$ and $D\le1$ consider $N-DQ$. Split a nonsingleton row and an equal mass of the empty row into two nonempty disjoint parts of the former row. Each marginal is preserved, and Lemma~\ref{lem:balance} shows that the objective cannot decrease. There is enough empty mass to split every nonsingleton, since
+\begin{equation}\label{eq:split}
+ \pi_\varnothing=1-d\mu+\sum_{|S|\ge2}(|S|-1)\pi_S.
+\end{equation}
+First take $D=1$. After splitting, each singleton has mass $\mu$ and the empty row has mass $e$. Bound the empty contribution by $h_1(0)$, and average singleton weights in pairs. Averaging a largest and a smallest entry repeatedly converges to the uniform vector by the decrease of the sum of squares. Thus $N-Q\le d\mu h_1(1/d)+e h_1(0)\le0$ and $D_-(\mu)\le1$.
+
+Now take an optimizer and $D=D_-(\mu)$. We may again split all nonsingletons. Hold one minimum weight $m$ fixed and average the remaining $k$ entries. This keeps the empty contribution unchanged, so an optimum exists with remaining weights $(1-m)/k$. Set $y=m/(1-m)$ and divide numerator and denominator by $\mu(1-m)^s$ to get~\eqref{eq:onevar}.
+
+When $\beta\le0$ the numerator is nonincreasing and the denominator increasing. For $k=1$ the derivative with respect to $y^s$ has sign $\beta b-1=-(e/\mu)^2$. Otherwise, if $k>1$ and $\beta>0$, the derivative has the sign of the left side of~\eqref{eq:root} minus the right side. This difference is strictly decreasing from $+\infty$ to $-k^{1-s}(e/\mu)(k-1+e/\mu)\le0$ at $1/k$.
+\end{proof}
+
+\begin{proof}[Proof of the consistency statements of Theorem~\ref{thm:effects}]
+The condition $\beta\le0$ is precisely $\mu\le1/(d+1)$. Evaluation at zero gives~\eqref{eq:high}. To see the uniform scaling, note that $C(D)-1=\Theta_q(D^r)$ on $[0,2^{1-s}]$. If $\mu\le1/(d+1)$, the denominator in~\eqref{eq:high} is between $1-\mu$ and 1: for $k\ge1$ use $(1-1/k)^s\ge 1-1/k$. Thus $D^r=\Theta_q(d\mu^r)$.
+
+If $\mu>1/(d+1)$, Jensen's estimate $N_0\le\mu^s$ and $Q\ge(1-\mu)/2$ give $D_-(\mu)\le4\mu^s$. For the reverse bound take $k=\min\{d-1,\lfloor1/\mu\rfloor\}$. Then $k=\Theta(1/\mu)$, $k\mu\le1$, and at least one coordinate is inactive. Put weight $1/k$ on each of the first $k$ coordinates. Mark each of their singletons with mass $\mu$, and mark none with the remaining probability; mark inactive coordinates independently with marginal $\mu$. Here $m=0$, $Q\le1$, and $N=\mu k^{1-s}=\Theta_q(\mu^s)$. Hence the excess is $\Theta_q(\mu^{sr})=\Theta_q(\mu^{r-1})$, giving~\eqref{eq:scaling} since $d\mu>d/(d+1)$.
+\end{proof}
+
+\begin{corollary}[Fixed dimension versus the unrestricted limit]\label{cor:small}
+For each fixed $d\ge2$ and $1<q<\infty$, as $c\uparrow1$,
+\[
+ \cA(c)-1\sim\frac{d-1}{r}\left(\frac{1-c}{2}\right)^r.
+\]
+\end{corollary}
+\begin{proof}
+In~\eqref{eq:high} the denominator tends to 1, and $(1-s)r=1$. Expand $C$ at zero.
+\end{proof}
+
+\subsection{The remaining regime for three coordinates}
+\begin{proposition}\label{prop:three}
+For $d=3$ and $1/3\le\mu=\mu_-\le1/2$,
+\begin{equation}\label{eq:three}
+ D_-(\mu)=\Phi_\mu(1/3).
+\end{equation}
+Together with Proposition~\ref{prop:one} this determines consistency in dimension three for all confidences.
+\end{proposition}
+\begin{proof}
+Set $a=(1/3)^s$, $b=(2/3)^s$, $D=\Phi_\mu(1/3)$ and $h=h_D$. We first prove
+\begin{equation}\label{eq:triple}
+ H(w):=\sum_{i=1}^3h(w_i)\le 3(a-Db)=-\frac{3\mu-1}{1-\mu}.
+\end{equation}
+If $D\le1$, average in pairs by Lemma~\ref{lem:balance}. If $D>1$, put $D_*=(1/3+a)/b\ge D$. Then $D_+(1/2)=D_*$ by Theorem~\ref{thm:robust}. Indeed the equal-weight rows in~\eqref{eq:spectrum} form an antichain. In order three it is either the three singletons or the three pairs: a singleton and an incomparable pair would be complements and would preclude a third row. The latter family of three pairs yields $2/3>1/2$. In order two the candidate is 1 in the objective. Giving each singleton and the full set mass $1/4$ at marginal $1/2$ yields $\sum_i h_{D_*}(w_i)\le-1=3(a-D_*b)$. Add $(D_*-D)\sum_i(1-w_i)^s\le3(D_*-D)b$ to get~\eqref{eq:triple}.
+
+Denote the empty and full masses by $e,f$, the singleton masses by $p_i$, and their complement masses by $u_i$. Write $U=\sum_i u_i$. The marginal equations give
+\[
+ p_i-u_i=\mu-f-U,\qquad U+2f=3\mu-1+e.
+\]
+We prove that $N-DQ\le0$ for every feasible distribution.
+
+\lead{Case $D\le1$.} Since $3\mu\ge1$, equation~\eqref{eq:split} lets us exhaust the empty mass by splits without decreasing the objective. Now $e=0$, $p_i-u_i=1-2\mu+f\ge0$, and
+\[
+ h(w_i)+h(1-w_i)=(1-D)[w_i^s+(1-w_i)^s]\le (1-D)2^{1-s}.
+\]
+Using~\eqref{eq:triple}, the objective is at most
+\[
+ (1-2\mu+f)3(a-Db)+(3\mu-1-2f)(1-D)2^{1-s}+f.
+\]
+This is affine in $0\le f\le(3\mu-1)/2$. It vanishes at the right endpoint. The left endpoint is nonpositive if $(1-D)2^{1-s}\le(1-2\mu)/(1-\mu)$. Set $x=(\mu-1/3)/(1-\mu)\in[0,1/3]$; the inequality becomes
+\[
+ 2^{1-s}(b-a-x)/b\le(1-3x)/2.
+\]
+Both sides are affine. At $x=0$ the left side is $2u(1-u)\le1/2$ for $u=2^{-s}$. At $x=1/3$ use $b-a\le1/3$, which follows by averaging $(1,0,0)$ with $h_1$ in Lemma~\ref{lem:balance}.
+
+\lead{Case $D>1$.} The uncorrected objective upper-bounds the corrected one by~\eqref{eq:corbound}, since $D\le D_*\le2^{1-s}$. Replace equal masses on complementary singleton and pair rows by the full and empty rows. The uncorrected objective cannot decrease because $(1-D)[w_i^s+(1-w_i)^s]\le1-D$. Since $p_i-u_i$ is independent of $i$, after these replacements only singletons or only pairs remain besides the empty and full sets. Use $e,f$ for their updated masses.
+
+If only singletons remain, each has mass $p=(1-\mu-e)/2$ and $f=(3\mu-1+e)/2$. Equation~\eqref{eq:triple} gives an upper bound of $3p(a-Db)+f-De=e[\mu/(1-\mu)-D]\le0$. If only pairs remain, each has the same mass $u$. Concentrating weights two at a time via Lemma~\ref{lem:balance} gives $\sum_i h_1(w_i)\ge-1$. Thus $\sum_i h(1-w_i)\le-\sum_i h_1(w_i)\le1$. The objective is at most $u+f-e=2\mu-1\le0$, using $2u+f=\mu$ and $3u+f+e=1$. These cases include zero mass on all proper nonempty rows.
+
+Finally, use uniform weights, mass $(1-\mu)/2$ on each singleton and mass $(3\mu-1)/2$ on the full set. Then $N-DQ=0$. Theorem~\ref{thm:cons} realizes this value.
+\end{proof}
+
+\begin{example}[Three-dimensional Euclidean tradeoff]\label{ex:3}
+At $q=2,d=3$ and $c=1/2$, equation~\eqref{eq:high} gives $D_-=\sqrt2-1$. Equation~\eqref{eq:switch} gives $D_+=3$. Hence $A_{3,2}(1/2)=\sqrt{4-2\sqrt2}$ and $B_{3,2}(1/2)=\sqrt{10}$. For a concrete consistency witness, put $f=(1,1,0)/\sqrt2$. Put mass $1/4$ at each of the four points
+\[
+ (1+\sqrt2)e_1,\quad (1+\sqrt2)e_2,\quad (1+\sqrt2)e_3,\quad -(1+\sqrt2)e_3.
+\]
+Write $a=1+\sqrt2$. The first two reports have distance $u=\sqrt{a^2+1-\sqrt2 a}$ from $f$ and the other two have distance $v=\sqrt{a^2+1}=\sqrt2\,u$. At $f$ the first two components of the cost gradient both equal $[(\sqrt2-a)/u+\sqrt2/v]/4=0$ and the third vanishes by symmetry. Thus $f$ is optimal. With prediction $f$ of mass $1/2$, the lower median is zero in all three coordinates. The ratio is $2a/(u+v)=\sqrt{4-2\sqrt2}$. This exact four-agent witness uses a direction absent from the predicted optimum.
+\end{example}
+\section{Endpoint norms}\label{sec:end}
+The correct prediction constraint depends on the norm. Rather than transfer consistency by a limiting argument, we analyze the maximum norm directly.
+
+\begin{theorem}[Maximum norm]\label{thm:max}
+For $d\ge2$ define
+\[
+ L_d(\mu)=\begin{cases}
+ \max\{\mu/(1-\mu),\,(d-1)\mu,\,2d\mu-1\},&d\mu<1,\\[2pt]
+ \max\{\mu/(1-\mu),\,(d-1)/(d(1-\mu))\},&d\mu\ge1.
+ \end{cases}
+\]
+Then $A_{d,\infty}(c)=1+L_d(\mu_-)$ and $B_{d,\infty}(c)=1+L_d(\mu_+)$. In particular $R_{d,\infty}=3-2/d$.
+\end{theorem}
+\begin{proof}
+Normalize as in Lemma~\ref{lem:geometric} with $\infno f=1$, and use the same marking scheme. Put $a_S=\max_{j\in S}f_j$, $b_S=\max_{j\notin S}f_j$, with empty maxima zero. Since $\infno{x-f_S}\le\infno{x-f}$ and $\infno{x-f}\ge b_S$,
+\[
+ \infno x-(1+D)\infno{x-f}\le a_S-Db_S.
+\]
+On the empty row we may replace the right side by $-\min_j f_j-D$: the distance to $f$ is at least 1 and at least $\infno x+\min_j f_j$.
+
+For $0<y\le1$ put $T=\{j:f_j\ge y\}$, $k=|T|$, $H=|S\cap T|$, $P=\Pr(H=k)$ and $E=\Pr(H=0)$. The expected right side, with the empty correction, is the integral over $y$ of
+\[
+ 1-\lambda E-D(1-P),\qquad \lambda=1+\one_{\{k=d\}}.
+\]
+Indeed, the two maxima correspond to a hit and a failure to cover $T$, respectively, and the correction counts the empty set only where all coordinates are active. We bound $(1-\lambda E)/(1-P)$ on each layer. At $k=1$ this is $\rho$. For $k\ge2$, the mean constraint $k\mu=\E H\ge kP+1-P-E$ implies
+\[
+ E\ge \max\{0,1-k\mu+(k-1)P\},\qquad 0\le P\le\mu.
+\]
+The resulting upper bound on the quotient is fractional linear on either side of $P=(k\mu-1)/(k-1)$, so it suffices to inspect the two endpoints and that breakpoint if feasible. At $P=\mu$ the bound is at most $\rho$. If $k\mu<1$, the other endpoint gives $1-\lambda+\lambda k\mu$. If $k\mu\ge1$, the breakpoint gives $(k-1)/(k(1-\mu))\ge1$, dominating the endpoint $P=0$. When $d\mu<1$, taking the maximum gives at most the first branch of $L_d$. Otherwise the breakpoint bound increases with $k$, and each remaining layer with $2\le k<1/\mu$ satisfies $k\mu(1-\mu)\le 1-1/k\le 1-1/d$. This proves the upper bound.
+
+\lead{Tightness.} Use rational $v<\mu$ tending to $\mu$. For robustness predict zero. For consistency predict the indicated optimum $f$. In each case the strict positive mass on active axes is at most $v$, and any inactive axis with nonzero reports has them symmetrically split. These conditions force outcome zero; the rational masses give ordinary finite profiles.
+
+\begin{enumerate}
+\item For $\rho$, put mass $v$ at $f=e_1$ and split the rest between $\pm e_2$. The two opposite reports are distance 2 apart. Their contribution is at least $1-v$, attained at $f$. The cost at zero is 1.
+\item For $(d-1)\mu$ when $d\mu<1$, put mass $v$ at each $2e_i$, $i<d$, and split the remainder between $\pm e_d$. Every pair of distinct support points has distance 2 and each mass is at most $1/2$. Thus the cost is at least 1: if one distance is $a<1$, every other distance is at least $2-a$. The point $f=(1,\ldots,1,0)$ achieves 1. The cost at zero is $1+(d-1)v$.
+\item For $2d\mu-1$ when $d\mu\le1$, put mass $v$ at each $2e_i$ and the remainder at zero. This term need only be attained if $2d\mu-1\ge(d-1)\mu$, so $dv>1/2$ for $v$ sufficiently close to $\mu$. The same pairwise-distance argument gives optimum 1 at $f=\one$. The cost at zero is $2dv$. This also handles $d\mu=1$.
+\item For $d\mu>1$, choose $v>1/d$, put mass $(1-v)/(d-1)$ at each $2e_i$ and the rest at $f=\one$. Each axis has positive mass $v$. By convexity and permutation symmetry it suffices to optimize on the diagonal. The distance from $t\one$ to every axis report is minimized at $t=1$, and so is the cost of the full report. The ratio is $1+(d-1)/(d(1-v))$.
+\end{enumerate}
+These limiting ratios attain the maximum of the corresponding candidates.
+\end{proof}
+
+\begin{proposition}[Separable cases]
+If $d=1$ or $q=1$, then $\cA(c)=1$ and $\cB(c)=(1+c)/(1-c)$.
+\end{proposition}
+\begin{proof}
+Work coordinate by coordinate. An optimal prediction is a real median, and adding it preserves optimality. If the outcome moves by distance $a$ from an optimal coordinate, at least $1-\mu_+$ real mass lies at or beyond the outcome in the direction of movement. Its cost decreases by $a$ per unit mass. The original cost is at least $(1-\mu_+)a$ and the increase is at most $(2\mu_+-1)a$. Sum the resulting inequalities. For $c>0$ use mass tending to $\mu_+$ from below at 1, the rest at zero, and predict zero; for $c=0$ the result is immediate.
+\end{proof}
+
+\lead{Endpoint convention.} If the lower-median convention is extended to $c=1$, the outcome in each coordinate is the minimum of the prediction and the largest real report. Clipping a correct prediction in this way cannot increase any distance. A prediction arbitrarily far in the negative direction gives unbounded robustness. This endpoint is not used in the preceding theorems.
+
+\section{Discussion}
+The fixed-dimensional analysis distinguishes two phenomena. In robustness, every nonbaseline extremum has a full row and a family of proper rows with equal weighted size. At high confidence, consistency can instead require an empty row, whose geometric contribution depends on the smallest coordinate of the optimum. Replacing joint marginals by their average loses both pieces of information.
+
+For $d\ge4$ and $0<c<1-2/d$, the consistency formula generally leaves a simplex optimization. Is there a finite list of scalar candidates as in robustness? A second question is how closely admissible game values can approximate the Euclidean maximizer. Our construction gives an exponentially small upper bound on the gap but does not identify its optimal rate. Finally, the statements here concern a fixed rule. They do not determine an optimal consistency--robustness frontier across all strategyproof mechanisms.
+
+\appendix
+\section{Which linear changes of coordinates preserve truthfulness?}\label{app:basis}
+This independent observation concerns the scope of the mechanism, not its approximation factor. It does not characterize all anonymous strategyproof rules. The underlying norm condition is a contractivity condition on complementary projections, a classical subject in the geometry of $L_p$ spaces \cite{BL}. We include a direct finite-dimensional proof.
+
+\begin{proposition}
+Fix $n\ge3$ and an invertible real matrix $V$. In the coordinates $V^{-1}x_i$, take an ordinary coordinate-wise median and map back by $V$. In even populations, fix a lower or upper middle rank on each axis in advance. Under $\ell_q$ costs the resulting rule is strategyproof precisely in the following cases:
+\begin{itemize}
+\item If $q=2$, the columns of $V$ are pairwise orthogonal.
+\item Otherwise, up to signed permutations of the original coordinates, column permutations and nonzero column scalings, $V$ is block diagonal with blocks $[1]$ and $\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+Write $P_J=V\operatorname{diag}(\one_J)V^{-1}$. Truthfulness is equivalent to $\norm{P_Jx}\le\norm x$ for every $J,x$. Indeed, in basis coordinates take one agent with true location zero. On $J$ fix all other reports at $z_j$, forcing the outcome there. Elsewhere make the attainable median interval contain both zero and $z_j$: for rank $r_j$ place $r_j-1$ reports sufficiently low and $n-r_j$ sufficiently high. The coordinates can be assembled independently. Comparing a truthful report with $z$ gives the required inequality at $x=Vz$. Conversely, holding other reports fixed clips each coordinate to an interval. The truthful error is the misreport error multiplied coordinate by coordinate by factors in $[0,1]$. This diagonal scaling is a convex combination of coordinate deletions, by independently retaining axes. Hence the truthful error cannot cost more.
+
+For a single column write $P=v\phi^\tr$ with $\phi^\tr v=1$ and normalize $\norm v=1$, inversely rescaling $\phi$. Contractivity implies that $\phi$ has dual norm one. For $1<q<\infty$, H\"older equality gives $\phi_i=\operatorname{sgn}(v_i)|v_i|^{q-1}$. In the Euclidean case this already forces orthogonality. If $1<q<\infty$ and $q\ne2$, contractivity of $I-P$ implies that for $\phi^\tr x=0$, $t\mapsto\norm{x+tv}^q$ is minimized at zero. Consequently
+\[
+ \sum_i v_i\operatorname{sgn}(x_i)|x_i|^{q-1}=0.
+\]
+Change signs so that the nonzero entries of $v$ are positive. For any two, choose $x_i=v_j^{q-1}$, $x_j=-v_i^{q-1}$ and the rest zero. Then $(v_i/v_j)^{1-(q-1)^2}=1$, so the entries agree. If there are three, the test $(1,1,-2)$ on them would imply $2=2^{q-1}$, impossible. Thus the support has size at most two and $\phi$ is parallel to $v$.
+
+For $q=1$, $\infno\phi=1$ and $\phi_i=\operatorname{sgn}(v_i)$ on the support. There $\|(I-P)e_i\|_1=2(1-|v_i|)\le1$; off the support $\|(I-P)e_i\|_1=1+|\phi_i|\le1$. Thus the same support and parallelism conclusions hold. For $q=\infty$ apply the $\ell_1$ argument to the transposed projections.
+
+The rank-one projections are therefore Euclidean orthogonal projections, with pairwise zero products. For $q\ne2$ two intersecting column supports must coincide on a pair of coordinates. Invertibility supplies both diagonal directions on each such pair. Conversely, for $q=2$ orthogonal projections contract the Euclidean norm. In a two-coordinate block, retaining one diagonal averages the identity and a signed swap, a contraction for every $\ell_q$. Combining blocks preserves contractivity.
+\end{proof}
+
+\section{Reproducing selected values}\label{app:checks}
+The companion script \texttt{checks.py} uses only the Python standard library. The checks below are separate from the proofs. In particular, enumerating candidate values tests neither the reduction to equal-weight rows nor the optimality of a prediction on an arbitrary profile.
+
+\lead{Game values.} It suffices to enumerate row antichains because the strictly positive vector $w$ assigns every row the same weight. Solve $Mx=\one$ and $M^\tr y=\one$ with rational arithmetic and discard singular systems and nonpositive solutions. For example, at $d=5$ the cumulative set of positive parameters at most $1/2$ is
+\[
+ \left\{\frac15,\frac14,\frac27,\frac13,\frac38,\frac25,\frac37,\frac49,\frac12\right\}.
+\]
+The script also recomputes Table~\ref{tab:values} and the four-agent example, testing the cost identity and the gradient at the prediction.
+
+\lead{Maximum norm.} In the layer argument of Theorem~\ref{thm:max}, the random variable $H$ lies in $\{0,\ldots,k\}$ and has mean $k\mu$. The normalization and the mean are two linear constraints, so the extreme distributions use at most two integers. For a pair $i<j$ bracketing the mean, the mass on $i$ is $(j-k\mu)/(j-i)$. Maximizing the layer quotient over these pairs and $1\le k\le d$ checks the piecewise expression without using its case split. We use all $d=2,\ldots,10$ and $\mu=1/100,\ldots,99/100$, for a total of 891 comparisons with exact arithmetic.
+
+\section*{Disclosure and status}
+This is a research draft for independent verification. Generative AI agents were used substantively for finding the problem, searching the literature, developing the mathematical arguments, checking special cases, generating code, and drafting the manuscript. These checks do not constitute independent human review or formal verification. No claim of priority is made.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{ABGOT} P. Agrawal, E. Balkanski, V. Gkatzelis, T. Ou, and X. Tan. Learning-augmented mechanism design: Leveraging predictions for facility location. In \emph{EC}, pp. 497--528, 2022. \doi{10.1145/3490486.3538306}.
+\bibitem{BL} S. J. Bernau and H. E. Lacey. Bicontractive projections and reordering of $L_p$-spaces. \emph{Pacific Journal of Mathematics} 69:291--302, 1977. \doi{10.2140/pjm.1977.69.291}.
+\bibitem{CLW} H. Chan, J. Lin, and C. Wang. Learning-augmented strategyproof facility location in $\mathbb R^d$ with $\ell_p$ distances. Preprint, 2026. \arx{2609.12829v1}.
+\bibitem{GHC} S. Goel and W. Hann-Caruthers. Optimality of the coordinate-wise median mechanism for strategyproof facility location in two dimensions. \emph{Social Choice and Welfare} 61:11--34, 2023. \doi{10.1007/s00355-022-01435-1}.
+\bibitem{GJ} N. Gravin and J. Jia. Approximation guarantees of median mechanism in $\mathbb R^d$. In \emph{STOC}, pp. 495--506, 2025. \doi{10.1145/3717823.3718156}. Extended version: \arx{2502.08578v2}.
+\bibitem{Hastings} J. Hastings. Strategic facility location with $p$-norm social costs. Preprint, 2026. \arx{2606.12187v2}.
+\bibitem{Jia} J. Jia. Strategyproof aggregation in Euclidean spaces: Rigidity and median optimality. Preprint, 2026. \arx{2609.19394v2}.
+\bibitem{PT} A. D. Procaccia and M. Tennenholtz. Approximate mechanism design without money. In \emph{EC}, pp. 177--186, 2009. \doi{10.1145/1566374.1566401}.
+\bibitem{SS} L. S. Shapley and R. N. Snow. Basic solutions of discrete games. In H. W. Kuhn and A. W. Tucker (eds.), \emph{Contributions to the Theory of Games}, vol. I, pp. 27--36. Princeton University Press. \doi{10.1515/9781400881727-004}.
+\bibitem{Tarski} A. Tarski. \emph{A Decision Method for Elementary Algebra and Geometry}. University of California Press, 1951. \doi{10.1525/9780520348097}.
+\end{thebibliography}
+\end{document}
